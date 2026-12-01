@@ -34,7 +34,7 @@ pipeline {
                     protocol: 'http',
                     nexusUrl: '172.17.112.25:8081',
                     groupId: 'com',
-                    version: '0.0.3',
+                    version: '0.0.4',
                     repository: 'maven-releases',
                     credentialsId: 'nexus-cred',
                     artifacts: [
