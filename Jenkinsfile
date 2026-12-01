@@ -59,18 +59,10 @@ stage('Push Artifact to Nexus') {
 
         stage('Push Docker Image to Nexus') {
             steps {
-                 {
                     sh '''
-                        echo "$NEXUS_PASSWORD" | docker login ${NEXUS_REGISTRY} \
-                            -u "$NEXUS_USER" --password-stdin
-
-                        docker push ${NEXUS_IMAGE}
-
-                        docker logout ${NEXUS_REGISTRY}
-                    '''
+                       docker login 172.17.112.25:8082 -u admin -p nishantb 
                 }
             }
-        }
 
         stage('Deploy to Container') {
             steps {
