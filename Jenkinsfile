@@ -59,13 +59,7 @@ stage('Push Artifact to Nexus') {
 
         stage('Push Docker Image to Nexus') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'nexus-docker-cred',
-                        usernameVariable: 'NEXUS_USER',
-                        passwordVariable: 'NEXUS_PASSWORD'
-                    )
-                ]) {
+                 {
                     sh '''
                         echo "$NEXUS_PASSWORD" | docker login ${NEXUS_REGISTRY} \
                             -u "$NEXUS_USER" --password-stdin
