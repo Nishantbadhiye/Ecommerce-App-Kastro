@@ -27,29 +27,27 @@ pipeline {
             }
         }
 
-        
-stage('Push Artifact to Nexus') {
-    steps {
-        nexusArtifactUploader(
-            nexusVersion: 'nexus3',
-            protocol: 'http',
-            nexusUrl: '172.17.112.25:8081',
-            groupId: 'com',
-            version: '0.0.3',
-            repository: 'maven-releases',
-            credentialsId: 'nexus-cred',
-            artifacts: [
-                [
-                    artifactId: 'EcommerceApp',
-                    classifier: '',
-                    file: 'target/EcommerceApp.war',
-                    type: 'war'
-                ]
-            ]
-        )
-    }
-}
-
+        stage('Push Artifact to Nexus') {
+            steps {
+                nexusArtifactUploader(
+                    nexusVersion: 'nexus3',
+                    protocol: 'http',
+                    nexusUrl: '172.17.112.25:8081',
+                    groupId: 'com',
+                    version: '0.0.3',
+                    repository: 'maven-releases',
+                    credentialsId: 'nexus-cred',
+                    artifacts: [
+                        [
+                            artifactId: 'EcommerceApp',
+                            classifier: '',
+                            file: 'target/EcommerceApp.war',
+                            type: 'war'
+                        ]
+                    ]
+                )
+            }
+        }
 
         stage('Docker Build') {
             steps {
@@ -59,10 +57,23 @@ stage('Push Artifact to Nexus') {
 
         stage('Push Docker Image to Nexus') {
             steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'nexus_passwd',
+                        variable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
                     sh '''
-                       docker login 172.17.112.25:8082 -u admin -p nishantb 
+                        echo "$NEXUS_PASSWORD" | docker login "$NEXUS_REGISTRY" \
+                            -u admin --password-stdin
+
+                        docker push "$NEXUS_IMAGE"
+
+                        docker logout "$NEXUS_REGISTRY"
+                    '''
                 }
             }
+        }
 
         stage('Deploy to Container') {
             steps {
@@ -72,7 +83,7 @@ stage('Push Artifact to Nexus') {
                     docker run -d \
                         --name ecommerce-container \
                         -p 8083:8080 \
-                        ${NEXUS_IMAGE}
+                        "$NEXUS_IMAGE"
                 '''
             }
         }
