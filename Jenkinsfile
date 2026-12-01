@@ -8,7 +8,8 @@ pipeline {
     }
 
     environment {
-        DOCKER_IMAGE = "nishantbadhiye07/ecommerce:latest"
+        NEXUS_REGISTRY = "172.17.112.25:8082"
+        NEXUS_IMAGE = "172.17.112.25:8082/ecommerce:${BUILD_NUMBER}"
     }
 
     stages {
@@ -26,38 +27,32 @@ pipeline {
             }
         }
 
-        stage('Push Docker Image to Nexus') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'nexus-docker-cred',
-                usernameVariable: 'NEXUS_USER',
-                passwordVariable: 'NEXUS_PASSWORD'
-            )
-        ]) {
-            sh '''
-                echo "$NEXUS_PASSWORD" | docker login 172.17.112.25:8082 \
-                    -u "$NEXUS_USER" --password-stdin
-                docker push 172.17.112.25:8082/ecommerce:${BUILD_NUMBER}
-                docker logout 172.17.112.25:8082
-            '''
-        }
-    }
-}
-
-
-        
-
-
         stage('Docker Build') {
-    steps {
-        sh '''
-            docker build -t 172.17.112.25:8082/ecommerce:${BUILD_NUMBER} .
-        '''
-    }
-}
+            steps {
+                sh 'docker build -t ${NEXUS_IMAGE} .'
+            }
+        }
 
+        stage('Push Docker Image to Nexus') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-docker-cred',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$NEXUS_PASSWORD" | docker login ${NEXUS_REGISTRY} \
+                            -u "$NEXUS_USER" --password-stdin
 
+                        docker push ${NEXUS_IMAGE}
+
+                        docker logout ${NEXUS_REGISTRY}
+                    '''
+                }
+            }
+        }
 
         stage('Deploy to Container') {
             steps {
@@ -67,11 +62,9 @@ pipeline {
                     docker run -d \
                         --name ecommerce-container \
                         -p 8083:8080 \
-                        ${DOCKER_IMAGE}
+                        ${NEXUS_IMAGE}
                 '''
             }
         }
     }
-
-    
 }
