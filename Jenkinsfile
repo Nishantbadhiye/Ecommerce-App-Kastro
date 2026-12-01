@@ -8,7 +8,7 @@ pipeline {
     }
 
     environment {
-        NEXUS_REGISTRY = "172.17.112.25:8082"
+        NEXUS_REGISTRY = '172.17.112.25:8082'
         NEXUS_IMAGE = "172.17.112.25:8082/ecommerce:${BUILD_NUMBER}"
     }
 
@@ -24,6 +24,29 @@ pipeline {
         stage('Maven Build') {
             steps {
                 sh 'mvn clean package -DskipTests=true'
+            }
+        }
+
+        stage('Push Artifact to Nexus') {
+            steps {
+                nexusArtifactUploader(
+                    nexusVersion: 'nexus3',
+                    protocol: 'http',
+                    nexusUrl: '172.17.112.25:8081',
+                    groupId: 'com',
+                    artifactId: 'EcommerceApp',
+                    version: '0.0.3',
+                    repository: 'maven-releases',
+                    credentialsId: 'nexus-cred',
+                    artifacts: [
+                        [
+                            artifactId: 'EcommerceApp',
+                            classifier: '',
+                            file: 'target/EcommerceApp.war',
+                            type: 'war'
+                        ]
+                    ]
+                )
             }
         }
 
