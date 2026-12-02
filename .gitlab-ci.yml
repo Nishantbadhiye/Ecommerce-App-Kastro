@@ -1,0 +1,17 @@
+default:
+  tags:
+    - wsl-local
+  image: maven:3.8.2-openjdk-11
+
+
+stages:
+  - build
+  - deploy
+
+
+build-job:
+  stage: build
+  script:
+    - echo "building warfile"
+    - mvn clean package 
+    - ls -l target/*.war
