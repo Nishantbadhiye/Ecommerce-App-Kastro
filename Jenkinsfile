@@ -22,6 +22,20 @@ pipeline {
             }
         }
 
+
+
+        stage('SonarQube Analysis') {
+    steps {
+        withSonarQubeEnv('sonar') {
+            sh '''
+                mvn sonar:sonar \
+                -Dsonar.projectKey=EcommerceApp \
+                -Dsonar.projectName=EcommerceApp
+            '''
+        }
+    }
+}
+
         stage('Push Artifact to Nexus') {
             steps {
                 nexusArtifactUploader(
