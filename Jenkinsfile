@@ -27,7 +27,7 @@ pipeline {
                 nexusArtifactUploader(
                     nexusVersion: 'nexus3',
                     protocol: 'http',
-                    nexusUrl: '172.17.112.25:8081',
+                    nexusUrl: 'nexus.local:8081',
                     groupId: 'com',
                     version: '0.0.4',
                     repository: 'maven-releases',
