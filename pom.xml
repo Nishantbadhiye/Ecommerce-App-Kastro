@@ -4,7 +4,7 @@
   <groupId>com</groupId>
   <artifactId>EcommerceApp</artifactId>
   <packaging>war</packaging>
-  <version>0.0.3-SNAPSHORTS</version>
+  <version>0.0.13-SNAPSHORT</version>
   <name>EcommerceApp Maven Webapp</name>
   <url>http://maven.apache.org</url>
 
@@ -64,11 +64,11 @@
   <distributionManagement>
     <repository>
       <id>maven-releases</id>
-      <url>http://localhost:8086/repository/maven-releases/</url>
+      <url>http://localhost:8081/repository/maven-releases/</url>
     </repository>
     <snapshotRepository>
       <id>maven-snapshots</id>
-      <url>http://localhost:8086/repository/maven-snapshots/</url>
+      <url>http://localhost:8081/repository/maven-snapshots/</url>
     </snapshotRepository>
   </distributionManagement>
 
