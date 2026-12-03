@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         NEXUS_REGISTRY = '172.17.112.25:8082'
-        NEXUS_IMAGE = "172.17.112.25:8082/ecommerce:${BUILD_NUMBER}"
+        NEXUS_IMAGE = "nexus.local/ecommerce:${BUILD_NUMBER}" 
     }
 
     stages {
