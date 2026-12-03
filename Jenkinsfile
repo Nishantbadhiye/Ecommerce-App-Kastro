@@ -2,11 +2,6 @@
 pipeline {
     agent any
 
-    tools {
-        jdk 'jdk21'
-        maven 'maven3'
-    }
-
     environment {
         NEXUS_REGISTRY = 'nexus.local:8082'
         NEXUS_IMAGE = "nexus.local/ecommerce:${BUILD_NUMBER}" 
