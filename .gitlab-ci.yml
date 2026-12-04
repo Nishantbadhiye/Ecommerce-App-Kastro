@@ -1,17 +1,66 @@
 default:
   tags:
     - wsl-local
-  image: maven:3.8.2-openjdk-11
 
+variables:
+  
+  NEXUS_REGISTRY: "172.17.112.25:8082"
+  IMAGE_NAME: "172.17.112.25:8082/ecommerce"
 
 stages:
   - build
+  - sonar
+  - push Artifact
+  - Build image
+  - push image to nexus
   - deploy
 
 
-build-job:
+build:
   stage: build
   script:
-    - echo "building warfile"
-    - mvn clean package 
-    - ls -l target/*.war
+    - mvn clean package
+  artifacts:
+    paths:
+      - target/*.war
+    expire_in: 1 day
+
+
+sonar-analysis:
+  stage: sonar
+  script:
+    - echo "Starting SonarQube analysis"
+    - mvn -U org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN" -Dsonar.projectKey=EcommerceApp 
+
+push-to-nexus:
+  stage: push Artifact
+  script:
+    - echo "Uploading Maven artifact to Nexus"
+    - mvn deploy -DskipTests
+
+dockerize:
+  stage: Build image
+  script:
+    - echo "Building Docker image"
+    - docker build -t "$IMAGE_NAME:$CI_PIPELINE_ID" .
+
+
+push-dockerimage-nexus:
+  stage: push image to nexus 
+  script: 
+    - echo "$NEXUS_PASSWD" | docker login "$NEXUS_REGISTRY" -u admin --password-stdin
+    - echo "Pushing image to Nexus"
+    - docker push "$IMAGE_NAME:$CI_PIPELINE_ID"
+    - docker logout "$NEXUS_REGISTRY"
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Pulling image from Nexus"
+    - echo "$NEXUS_PASSWD" | docker login "$NEXUS_REGISTRY" -u admin --password-stdin
+    - docker pull "$IMAGE_NAME:$CI_PIPELINE_ID"
+    - docker rm -f ecommerce-container 
+    - echo "Starting container"
+    - docker run -d --name ecommerce-container -p 8083:8080 "$IMAGE_NAME:latest"
+    - docker ps
+    - docker logout "$NEXUS_REGISTRY"
