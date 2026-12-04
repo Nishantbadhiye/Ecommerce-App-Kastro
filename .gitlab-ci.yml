@@ -27,11 +27,15 @@ build:
 
 
 sonar-analysis:
-  stage: sonar
+  stage: sonarscan
   script:
     - echo "Starting SonarQube analysis"
-    - mvn -U org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN" -Dsonar.projectKey=EcommerceApp 
-
+    - mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+      -Dsonar.projectKey=EcommerceApp
+      -Dsonar.host.url="$SONAR_HOST_URL"
+      -Dsonar.token="$SONAR_TOKEN"
+      -Dsonar.qualitygate.wait=true
+      
 push-to-nexus:
   stage: push Artifact
   script:
