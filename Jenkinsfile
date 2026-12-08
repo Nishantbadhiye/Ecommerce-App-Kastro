@@ -22,7 +22,7 @@ pipeline {
             }
         }
 
-       stage('Push Artifact to Nexus') {
+      stage('Push Artifact to Nexus') {
     steps {
         configFileProvider([
             configFile(
@@ -31,7 +31,7 @@ pipeline {
             )
         ]) {
             sh '''
-                mvn clean deploy \
+                mvn deploy \
                 -s "$MAVEN_SETTINGS" \
                 -DskipTests=true
             '''
