@@ -32,8 +32,7 @@ pipeline {
             )
         ]) {
             sh '''
-                mvn clean deploy -DskipTests=true \
-                -s /path/to/your/settings.xml
+                mvn clean deploy 
             '''
         }
     }
