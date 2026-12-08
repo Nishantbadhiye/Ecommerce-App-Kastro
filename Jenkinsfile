@@ -32,7 +32,7 @@ pipeline {
             )
         ]) {
             sh '''
-                mvn clean deploy 
+                mvn clean deploy  -s settings.xml
             '''
         }
     }
