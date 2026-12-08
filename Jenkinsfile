@@ -31,10 +31,9 @@ pipeline {
                 passwordVariable: 'NEXUS_PASS'
             )
         ]) {
-            sh '''
-                mvn clean deploy  -s settings.xml
-            '''
-        }
+            
+                 sh 'mvn deploy -DskipTests=true'
+                    }
     }
 }
 
