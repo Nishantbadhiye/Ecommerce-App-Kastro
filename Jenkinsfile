@@ -26,7 +26,7 @@ pipeline {
     steps {
         configFileProvider([
             configFile(
-                fileId: 'settings',
+                fileId: 'settings.xml',
                 variable: 'MAVEN_SETTINGS'
             )
         ]) {
