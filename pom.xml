@@ -4,7 +4,7 @@
   <groupId>com</groupId>
   <artifactId>EcommerceApp</artifactId>
   <packaging>war</packaging>
-  <version>0.0.9</version>
+  <version>0.0.3-SNAPSHOT</version>
   <name>EcommerceApp Maven Webapp</name>
   <url>http://maven.apache.org</url>
 
