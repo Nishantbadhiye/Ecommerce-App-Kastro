@@ -22,21 +22,22 @@ pipeline {
             }
         }
 
-        stage('Push Artifact to Nexus') {
+       stage('Push Artifact to Nexus') {
     steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'nexus-cred',
-                usernameVariable: 'NEXUS_USER',
-                passwordVariable: 'NEXUS_PASS'
+        configFileProvider([
+            configFile(
+                fileId: 'settings-maven',
+                variable: 'MAVEN_SETTINGS'
             )
         ]) {
-            
-                 sh 'mvn deploy -DskipTests=true'
-                    }
+            sh '''
+                mvn clean deploy \
+                -s "$MAVEN_SETTINGS" \
+                -DskipTests=true
+            '''
+        }
     }
 }
-
 
 
 
