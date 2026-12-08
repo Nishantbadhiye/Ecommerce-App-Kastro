@@ -31,9 +31,7 @@ pipeline {
             )
         ]) {
             sh '''
-                mvn deploy \
-                -s "$MAVEN_SETTINGS" \
-                -DskipTests=true
+                mvn deploy -DskipTests
             '''
         }
     }
