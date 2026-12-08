@@ -22,29 +22,27 @@ pipeline {
             }
         }
 
-
-
         stage('Push Artifact to Nexus') {
-            steps {
-                nexusArtifactUploader(
-                    nexusVersion: 'nexus3',
-                    protocol: 'http',
-                    nexusUrl: '172.17.112.25:8081',
-                    groupId: 'com',
-                    version: '0.0.8',
-                    repository: 'maven-releases',
-                    credentialsId: 'nexus-cred',
-                    artifacts: [
-                        [
-                            artifactId: 'EcommerceApp',
-                            classifier: '',
-                            file: 'target/EcommerceApp.war',
-                            type: 'war'
-                        ]
-                    ]
-                )
-            }
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'nexus-cred',
+                usernameVariable: 'NEXUS_USER',
+                passwordVariable: 'NEXUS_PASS'
+            )
+        ]) {
+            sh '''
+                mvn clean deploy -DskipTests=true \
+                -s /path/to/your/settings.xml
+            '''
         }
+    }
+}
+
+
+
+
+        
 
         stage('Docker Build') {
             steps {
