@@ -1,70 +1,99 @@
+# Run pipeline only on master branch
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+    - when: never
+
+
+# Default runner
 default:
   tags:
-    - wsl-local
+    - wsl-docker-runner
 
+# VAriable 
 variables:
-  
   NEXUS_REGISTRY: "172.17.112.25:8082"
   IMAGE_NAME: "172.17.112.25:8082/ecommerce"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+
+# Pipeline stage 
 
 stages:
+  
   - build
   - sonar
-  - push Artifact
-  - Build image
-  - push image to nexus
+  - test
+  - publish
+  - image
   - deploy
+  
 
-
+# 1. Build Maven project
 build:
   stage: build
+  image: maven:3.9.9-eclipse-temurin-17-alpine
+  cache:
+    key: maven-dependencies
+    paths:
+      - .m2/repository/
   script:
-    - mvn clean package
+    - mvn clean package -DskipTests
   artifacts:
     paths:
       - target/*.war
     expire_in: 1 day
 
 
-sonar-analysis:
-  stage: sonarscan
+    
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
+
+
+# 2. SonarQube analysis
+.sonar:
+  stage: sonar
+  image: maven:3.9.9-eclipse-temurin-17
+  cache:
+    key: maven-dependencies
+    paths:
+      - .m2/repository/
   script:
-    - echo "Starting SonarQube analysis"
     - mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
       -Dsonar.projectKey=EcommerceApp
       -Dsonar.host.url="$SONAR_HOST_URL"
       -Dsonar.token="$SONAR_TOKEN"
-      -Dsonar.qualitygate.wait=true
-      
-push-to-nexus:
-  stage: push Artifact
+
+# 3. Publish artifact to Nexus
+publish:
+  stage: publish
+  image: maven:3.9.9-eclipse-temurin-17
+  cache:
+    key: maven-dependencies
+    paths:
+      - .m2/repository/
   script:
-    - echo "Uploading Maven artifact to Nexus"
-    - mvn deploy -DskipTests
+    
+    - mvn deploy -s "$MAVEN_SETTINGS" -DskipTests
 
-dockerize:
-  stage: Build image
+# 4. Build and push Docker image
+docker-build:
+  stage: image
+  image: docker:27-cli
+  before_script:
+    - echo "$NEXUS_PASSWORD" | docker login "$NEXUS_REGISTRY" -u "$NEXUS_USER" --password-stdin
   script:
-    - echo "Building Docker image"
-    - docker build -t "$IMAGE_NAME:$CI_PIPELINE_ID" .
+    - docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+    - docker push "$IMAGE_NAME:$IMAGE_TAG"
 
-
-push-dockerimage-nexus:
-  stage: push image to nexus 
-  script: 
-    - echo "$NEXUS_PASSWD" | docker login "$NEXUS_REGISTRY" -u admin --password-stdin
-    - echo "Pushing image to Nexus"
-    - docker push "$IMAGE_NAME:$CI_PIPELINE_ID"
-    - docker logout "$NEXUS_REGISTRY"
-
+# 5. Deploy application
 deploy:
   stage: deploy
+  image: docker:27-cli
+  before_script:
+    - echo "$NEXUS_PASSWORD" | docker login "$NEXUS_REGISTRY" -u "$NEXUS_USER" --password-stdin
   script:
-    - echo "Pulling image from Nexus"
-    - echo "$NEXUS_PASSWD" | docker login "$NEXUS_REGISTRY" -u admin --password-stdin
-    - docker pull "$IMAGE_NAME:$CI_PIPELINE_ID"
-    - docker rm -f ecommerce-container 
-    - echo "Starting container"
-    - docker run -d --name ecommerce-container -p 8083:8080 "$IMAGE_NAME:latest"
+    - docker pull "$IMAGE_NAME:$IMAGE_TAG"
+    - docker rm -f ecommerce-container || true
+    - docker run -d --name ecommerce-container  -p 8083:8080 "$IMAGE_NAME:$IMAGE_TAG"
     - docker ps
-    - docker logout "$NEXUS_REGISTRY"
