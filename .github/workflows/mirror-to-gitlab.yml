@@ -1,0 +1,26 @@
+# Save in your GitHub repo as: .github/workflows/mirror-to-gitlab.yml
+# Needs a GitHub repository secret named GITLAB_TOKEN
+# (a GitLab access token with write_repository permission).
+name: Mirror to GitLab
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4      # pin to a full commit SHA for stricter security
+        with:
+          fetch-depth: 0               # full history, so the push is complete
+
+      - name: Push to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          git push "https://oauth2:${GITLAB_TOKEN}@gitlab.com/<group>/<project>.git" \
+            "HEAD:refs/heads/${GITHUB_REF_NAME}"
