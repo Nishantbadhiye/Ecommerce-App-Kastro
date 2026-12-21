@@ -8,7 +8,7 @@
 # Default runner
 default:
   tags:
-    - wsl-docker-runner
+    - wsl-githubdocker-runner
 
 # VAriable 
 variables:
