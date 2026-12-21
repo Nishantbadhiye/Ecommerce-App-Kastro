@@ -1,0 +1,19 @@
+name: Trigger GitLab CI
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger GitLab pipeline
+        env:
+          TOKEN: ${{ secrets.GITLAB_TRIGGER_TOKEN }}
+        run: |
+          curl --fail-with-body --request POST \
+            --form "token=$TOKEN" \
+            --form "ref=master" \
+            "https://gitlab.com/api/v4/projects/90465130/trigger/pipeline"
