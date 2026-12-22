@@ -22,3 +22,27 @@ jobs:
       - name: Build and test
         run: mvn -B -ntp clean verify
 
+# Scans the libraries packaged inside the war (target/ folder) for known vulnerabilities
+      - name: Scan the artifact with Trivy
+        uses: aquasecurity/trivy-action@0.28.0   # pin to a current release or a commit SHA
+        with:
+          scan-type: fs
+          scan-ref: target
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-war-report.txt
+          exit-code: '1'        # fail the job if HIGH or CRITICAL issues are found
+
+      - name: Show scan report
+        if: always()
+        run: cat trivy-war-report.txt
+
+      - name: Upload war and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            target/*.war
+            trivy-war-report.txt
