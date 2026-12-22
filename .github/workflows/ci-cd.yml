@@ -35,4 +35,11 @@ jobs:
           sudo apt-get update  -y
           sudo apt-get install trivy -y
 
+      - name: Trivy Fs Scan 
+        run: trivy fs --format table -o fs-report.json
 
+      - name: Gitleaks Installtion
+        run: sudo apt install gitleaks -y
+
+      - name: GitLeaks Code scan
+        run: gitleaks derect source . -r gitleaks-report.json -f json
