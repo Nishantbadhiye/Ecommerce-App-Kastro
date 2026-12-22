@@ -1,13 +1,14 @@
 
-name: Ecommerce Application 
+# Save as: .github/workflows/ecommerce-stages.yml
+name: Ecommerce Application
 
 on:
   push:
     branches:
-      - master          # change to main if that is your default branc
-
+      - master          # change to main if that is your default branch
 
 jobs:
+  # Stage 1: build and test, then save the war file
   build-test:
     runs-on: ubuntu-latest      # use self-hosted if Maven must reach your private Nexus
     steps:
@@ -20,9 +21,26 @@ jobs:
           cache: maven
 
       - name: Build and test
-        run: mvn  clean verify
+        run: mvn clean verify
 
-# Scans the libraries packaged inside the war (target/ folder) for known vulnerabilities
+      - name: Upload war file
+        uses: actions/upload-artifact@v4
+        with:
+          name: war
+          path: target/*.war
+          if-no-files-found: error      # fail here if no war was built
+
+  # Stage 2: scan the war file (starts only if stage 1 passed)
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - name: Download war file
+        uses: actions/download-artifact@v4
+        with:
+          name: war
+          path: target
+
       - name: Scan the artifact with Trivy
         uses: aquasecurity/trivy-action@0.28.0   # pin to a current release or a commit SHA
         with:
@@ -38,11 +56,9 @@ jobs:
         if: always()
         run: cat trivy-war-report.txt
 
-      - name: Upload war and report
+      - name: Upload scan report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-output
-          path: |
-            target/*.war
-            trivy-war-report.txt
+          name: trivy-report
+          path: trivy-war-report.txt
