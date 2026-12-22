@@ -10,7 +10,7 @@ on:
 jobs:
   # Stage 1: build and test, then save the war file
   build-test:
-    runs-on: ubuntu-latest      # use self-hosted if Maven must reach your private Nexus
+    runs-on: self-hosted      # use self-hosted if Maven must reach your private Nexus
     steps:
       - uses: actions/checkout@v5
 
