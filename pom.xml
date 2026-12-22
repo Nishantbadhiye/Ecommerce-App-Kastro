@@ -70,10 +70,7 @@
       <id>maven-snapshots</id>
       <url>http://localhost:8081/repository/maven-snapshots/</url>
     </snapshotRepository>
-    <Repository>
-      <id>maven-central</id>
-      <url>http://localhost:8081/repository/maven-central/</url>
-    </Repository>
+    
   </distributionManagement>
 
   <build>
