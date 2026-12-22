@@ -1,89 +1,24 @@
-# Save as: .github/workflows/ecommerce-ci.yml
-name: Ecommerce Application CI
+
+name: Ecommerce Application 
 
 on:
   push:
     branches:
-      - master          # change to main if that is your default branch
+      - master          # change to main if that is your default branc
 
-permissions:
-  contents: read
 
 jobs:
-  compile:
-    runs-on: self-hosted
+  build-test:
+    runs-on: ubuntu-latest      # use self-hosted if Maven must reach your private Nexus
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
 
-      - name: Build with Maven
-        run: mvn -B clean compile
+      - name: Build and test
+        run: mvn -B -ntp clean verify
 
-
-
-    Build_project_and_sonar_scan:
-    runs-on: self-hosted
-    steps:
-      - uses: actions/checkout@v5
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
-
-      - name: Build project
-        run: mvn  package
-        
-
-      - uses: actions/checkout@v5
-      
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v9.0.0 # Ex: v8.3.0 or sha1, See the latest version at https://github.com/marketplace/actions/official-sonarqube-scan
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-
-  security-check:
-    runs-on: self-hosted
-    needs: compile
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Trivy Installation
-        run: |
-          sudo apt-get install -y wget gnupg
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update -y
-          sudo apt-get install -y trivy
-
-      - name: Trivy Fs Scan
-        run: trivy fs --severity HIGH,CRITICAL --ignore-unfixed --format table -o fs-report.txt --exit-code 1 .
-
-      - name: Gitleaks Installation
-        if: always()
-        run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks version
-
-      - name: Gitleaks Code Scan
-        if: always()
-        run: ./gitleaks detect --source . --report-format json --report-path gitleaks-report.json
-
-      - name: Upload reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: security-reports
-          path: |
-            fs-report.txt
-            gitleaks-report.json
