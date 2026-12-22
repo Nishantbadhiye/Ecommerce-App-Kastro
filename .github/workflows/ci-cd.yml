@@ -12,7 +12,8 @@ jobs:
   build-test:
     runs-on: self-hosted      # use self-hosted if Maven must reach your private Nexus
     steps:
-      - uses: actions/checkout@v5
+      - name: clone/checkout code 
+        uses: actions/checkout@v5
 
       - uses: actions/setup-java@v5
         with:
