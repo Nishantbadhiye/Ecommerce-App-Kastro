@@ -20,7 +20,7 @@ jobs:
           cache: maven
 
       - name: Build and test
-        run: mvn -B -ntp clean verify
+        run: mvn  clean verify
 
 # Scans the libraries packaged inside the war (target/ folder) for known vulnerabilities
       - name: Scan the artifact with Trivy
