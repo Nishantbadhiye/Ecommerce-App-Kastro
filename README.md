@@ -1,32 +1,5 @@
 # 🚀 E-Commerce Application Deployment (DevSecOps Project)
 
-Welcome to this repository!  
-Here you will learn the **end-to-end deployment of an E-Commerce Application** using DevOps tools and practices.
-
----
-
-## 📺 Watch the Full Deployment Tutorial
-[![Watch Now](https://img.shields.io/badge/Watch_on-YouTube-red?logo=youtube&logoColor=white)]([https://youtu.be/l-5JQcI_CH0?si=idBUNiwJNfTzwuoV])
-
----
-
-## 🤝 Connect With Me
-[![LinkedIn](https://img.shields.io/badge/Connect-Kastro%20Kiran-blue?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/kastro-kiran/)
-
----
-
-## 💬 Join the DevOps Community
-[![WhatsApp Group](https://img.shields.io/badge/Join-WhatsApp%20Group-green?logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/EGw6ZlwUHZc82cA0vXFnwm)
-
----
-
-### ⚡ What you’ll find here:
-- Complete CI/CD pipeline for E-Commerce Application  
-- Kubernetes, Docker, Jenkins, and monitoring setup  
-- Hands-on DevOps best practices  
-
-Stay tuned, contribute, and let’s grow together in the DevOps journey! 🌍  
-
 
 ### You can also use MySQL as Database
 
@@ -201,6 +174,6 @@ Stay tuned, contribute, and let’s grow together in the DevOps journey! 🌍
    
 
 
-### Deployed by: Kastro Kiran V
+
 
 
