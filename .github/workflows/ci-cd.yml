@@ -28,25 +28,26 @@ jobs:
         env:
           NEXUS_USER: ${{ secrets.NEXUS_USER }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
-          run: |
-            mkdir -p ~/.m2
+        run: |
+          mkdir -p ~/.m2
 
-       cat > ~/.m2/settings.xml <<EOF
-       <settings>
-       <servers>
-        <server>
-          <id>maven-releases</id>
-          <username>${NEXUS_USER}</username>
-          <password>${NEXUS_PASSWORD}</password>
-        </server>
-        <server>
-          <id>maven-snapshots</id>
-          <username>${NEXUS_USER}</username>
-          <password>${NEXUS_PASSWORD}</password>
-        </server>
-       </servers>
-       </settings>
-       EOF
+          cat > ~/.m2/settings.xml <<EOF
+          <settings>
+            <servers>
+              <server>
+                <id>maven-releases</id>
+                <username>${NEXUS_USER}</username>
+                <password>${NEXUS_PASSWORD}</password>
+              </server>
+              <server>
+                <id>maven-snapshots</id>
+                <username>${NEXUS_USER}</username>
+                <password>${NEXUS_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+
           chmod 600 ~/.m2/settings.xml
 
       - name: Verify Maven settings
@@ -84,7 +85,6 @@ jobs:
       # Build Docker image locally
       - name: Build Docker image
         run: docker build -t ecommerce:latest .
-
 
       # Login to Docker Hub
       - name: Login to Docker Hub
