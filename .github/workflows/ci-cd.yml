@@ -45,7 +45,7 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v5
       - name: Download JAR Artifact
-        uses: action/download-artifact@v5
+        uses: actions/download-artifact@v5
         with:
           name: java-app
           path: target/
