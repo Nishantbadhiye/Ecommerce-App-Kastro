@@ -35,6 +35,10 @@ jobs:
           retention-days: 7
 
 ############   Deploy WAR to NExus       #####################
+      - name: Verify settings.xml exists
+        run: |
+            test -f ~/.m2/settings.xml && echo "Maven settings found"
+
       - name: Check Maven settings
         run: ls -l ~/.m2/settings.xml
         
