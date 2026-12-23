@@ -20,7 +20,14 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+   
+   deploy-artifact:
+      runs-on: self-hosted
 
+      steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        
       - name: Configure Maven settings
         shell: bash
         env:
@@ -48,12 +55,11 @@ jobs:
 
           chmod 600 ~/.m2/settings.xml
 
-      - name: Verify Maven settings
-        run: test -f ~/.m2/settings.xml && echo "Maven settings found"
 
       - name: Build, test and deploy WAR to Nexus
         run: mvn -B -ntp clean deploy
 
+      # Artifact #
       - name: Upload WAR artifact
         uses: actions/upload-artifact@v5
         with:
@@ -63,7 +69,7 @@ jobs:
 
 
   # JOB 2: Build, scan and push Docker image
-  build-and-push:
+  Docker image build :
     needs: build-test
     runs-on: self-hosted
     
@@ -87,7 +93,7 @@ jobs:
       # Build Docker image locally
       - name: Build Docker image
         env:
-          IMAGE_TAG: ${{ github.sha }}
+           IMAGE_TAG: ${{ github.sha }}
         run: |
           IMAGE_TAG="${IMAGE_TAG:0:7}"
           docker build -t ecommerce:$IMAGE_TAG .
@@ -95,13 +101,17 @@ jobs:
       - name: Verify Docker image
         run: docker images
 
+    Docker image PUSH :
+      needs: build-test
+      runs-on: self-hosted
+      steps:
 
        # Push to Nexus
-      - name: Tag and push to Nexus
-        run: |
-          docker tag ecommerce:$IMAGE_TAG \
+        - name: Tag and push to Nexus
+          run: |
+            docker tag ecommerce:$IMAGE_TAG \
             172.17.112.25:8082/ecommerce:$IMAGE_TAG
 
-          docker push 172.17.112.25:8082/ecommerce:$IMAGE_TAG
+            docker push 172.17.112.25:8082/ecommerce:$IMAGE_TAG
 
         
