@@ -88,7 +88,9 @@ jobs:
 
       # Build Docker image locally
       - name: Build Docker image
-        run: docker build -t ecommerce:$IMAGE_TAG .
+        run: | 
+          docker build -t ecommerce:$IMAGE_TAG .
+          docker images
 
       # Login to Docker Hub
       - name: Login to Docker Hub
@@ -106,13 +108,7 @@ jobs:
           echo "$NEXUS_PASSWORD" | docker login 172.17.112.25:8082 \
             -u "$NEXUS_USER" --password-stdin
 
-      # Push to Docker Hub
-      - name: Tag and push to Docker Hub          
-        run: |
-          docker tag ecommerce:$IMAGE_TAG \
-            "$DOCKERHUB_USERNAME/ecommerce:$IMAGE_TAG"
-
-          docker push "$DOCKERHUB_USERNAME/ecommerce:$IMAGE_TAG"
+     
 
       # Push to Nexus
       - name: Tag and push to Nexus
