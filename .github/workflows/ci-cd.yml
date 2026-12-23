@@ -1,98 +1,124 @@
-# Save as: .github/workflows/ecommerce-stages.yml
+
 name: Ecommerce Application
 
 on:
   push:
     branches:
-      - master          
+      - master
 
 jobs:
-  #  build WAR  
+
+  # JOB 1: Build, test and publish WAR to Nexus
   build-test:
-    runs-on: self-hosted  
+    runs-on: self-hosted
+
     steps:
-      - name: clone / checkout code 
+      - name: Checkout code
         uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v5
+      - name: Set up Java
+        uses: actions/setup-java@v5
         with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
           cache: maven
 
-      - name: Build and test
-        run: | 
-          ls -a 
-          mvn clean package
-          ls -a
-          
+      - name: Configure Maven settings
+        shell: bash
+        env:
+          NEXUS_USER: ${{ secrets.NEXUS_USER }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
 
-      - name: Upload JAR Artifact
+          settings = ET.Element("settings")
+          servers = ET.SubElement(settings, "servers")
+
+          for repo_id in ["maven-releases", "maven-snapshots"]:
+              server = ET.SubElement(servers, "server")
+              ET.SubElement(server, "id").text = repo_id
+              ET.SubElement(server, "username").text = os.environ["NEXUS_USER"]
+              ET.SubElement(server, "password").text = os.environ["NEXUS_PASSWORD"]
+
+          os.makedirs(os.path.expanduser("~/.m2"), exist_ok=True)
+          ET.ElementTree(settings).write(
+              os.path.expanduser("~/.m2/settings.xml"),
+              encoding="UTF-8",
+              xml_declaration=True
+          )
+          PY
+
+          chmod 600 ~/.m2/settings.xml
+
+      - name: Verify Maven settings
+        run: test -f ~/.m2/settings.xml && echo "Maven settings found"
+
+      - name: Build, test and deploy WAR to Nexus
+        run: mvn -B -ntp clean deploy
+
+      - name: Upload WAR artifact
         uses: actions/upload-artifact@v5
         with:
           name: java-app
-          path: target/*.war
+          path: target/EcommerceApp.war
           retention-days: 7
 
-############   Deploy WAR to NExus       #####################
-      - name: Verify settings.xml exists
-        run: |
-            test -f ~/.m2/settings.xml && echo "Maven settings found"
 
-      - name: Check Maven settings
-        run: ls -l ~/.m2/settings.xml
-        
-      - name: deploy WAR to Nexus
-        run: mvn clean deploy
-
-############## docker image build ################
-
+  # JOB 2: Build, scan and push Docker image
   build-and-push:
     needs: build-test
     runs-on: self-hosted
-    
+
     steps:
-      - name: checkout code
+      - name: Checkout code
         uses: actions/checkout@v5
-        
-      - name: List files
-        run: ls -la
-        
-      - name: Download JAR Artifact
+
+      - name: Download WAR artifact
         uses: actions/download-artifact@v5
         with:
           name: java-app
           path: target/
 
+      - name: Verify downloaded WAR
+        run: ls -lh target/EcommerceApp.war
+
+      # Build Docker image locally
+      - name: Build Docker image
+        run: docker build -t ecommerce:latest .
+
+
+      # Login to Docker Hub
       - name: Login to Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/ecommerce:latest
 
-
-########  UPLOAD  DOCKER IMAGE  TO NEXUS          ###########
-
+      # Login to Nexus Docker registry
       - name: Login to Nexus Docker Registry
-        run: |
-         echo "$NEXUS_PASSWORD" | docker login 172.17.112.25:8082 \
-           -u "$NEXUS_USER" --password-stdin
         env:
           NEXUS_USER: ${{ secrets.NEXUS_USER }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
-
-      - name: Tag Docker image
         run: |
-           docker tag ${{ vars.DOCKERHUB_USERNAME }}/ecommerce:latest \
-           172.17.112.25:8082/ecommerce:latest
+          echo "$NEXUS_PASSWORD" | docker login 172.17.112.25:8082 \
+            -u "$NEXUS_USER" --password-stdin
 
-      - name: Push Docker image to Nexus
+      # Push to Docker Hub
+      - name: Tag and push to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
         run: |
-         docker push 172.17.112.25:8082/ecommerce:latest
+          docker tag ecommerce:latest \
+            "$DOCKERHUB_USERNAME/ecommerce:latest"
+
+          docker push "$DOCKERHUB_USERNAME/ecommerce:latest"
+
+      # Push to Nexus
+      - name: Tag and push to Nexus
+        run: |
+          docker tag ecommerce:latest \
+            172.17.112.25:8082/ecommerce:latest
+
+          docker push 172.17.112.25:8082/ecommerce:latest
