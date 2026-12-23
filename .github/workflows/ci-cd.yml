@@ -28,7 +28,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: java-app
-          path: target/*.jar
+          path: target/*.war
           retention-days: 7
 
 # docker image build #
