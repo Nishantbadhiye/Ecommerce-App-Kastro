@@ -94,3 +94,14 @@ jobs:
 
       - name: Verify Docker image
         run: docker images
+
+
+       # Push to Nexus
+      - name: Tag and push to Nexus
+        run: |
+          docker tag ecommerce:$IMAGE_TAG \
+            172.17.112.25:8082/ecommerce:$IMAGE_TAG
+
+          docker push 172.17.112.25:8082/ecommerce:$IMAGE_TAG
+
+        
