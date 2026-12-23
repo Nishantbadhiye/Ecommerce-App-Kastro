@@ -105,7 +105,7 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           IMAGE_TAG="${IMAGE_TAG:0:7}"
-          docker tag ecommerce:$IMAGE_TAG \
-            172.17.112.25:8082/ecommerce:$IMAGE_TAG
+          docker tag ecommerce:$IMAGE_TAG 172.17.112.25:8082/ecommerce:$IMAGE_TAG
 
           docker push 172.17.112.25:8082/ecommerce:$IMAGE_TAG
+          docker push 172.17.112.25:8082/ecommerce:latest
