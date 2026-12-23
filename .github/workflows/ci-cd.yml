@@ -28,28 +28,24 @@ jobs:
         env:
           NEXUS_USER: ${{ secrets.NEXUS_USER }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import os
-          import xml.etree.ElementTree as ET
+          run: |mkdir -p ~/.m2
 
-          settings = ET.Element("settings")
-          servers = ET.SubElement(settings, "servers")
-
-          for repo_id in ["maven-releases", "maven-snapshots"]:
-              server = ET.SubElement(servers, "server")
-              ET.SubElement(server, "id").text = repo_id
-              ET.SubElement(server, "username").text = os.environ["NEXUS_USER"]
-              ET.SubElement(server, "password").text = os.environ["NEXUS_PASSWORD"]
-
-          os.makedirs(os.path.expanduser("~/.m2"), exist_ok=True)
-          ET.ElementTree(settings).write(
-              os.path.expanduser("~/.m2/settings.xml"),
-              encoding="UTF-8",
-              xml_declaration=True
-          )
-          PY
-
+       cat > ~/.m2/settings.xml <<EOF
+       <settings>
+       <servers>
+        <server>
+          <id>maven-releases</id>
+          <username>${NEXUS_USER}</username>
+          <password>${NEXUS_PASSWORD}</password>
+        </server>
+        <server>
+          <id>maven-snapshots</id>
+          <username>${NEXUS_USER}</username>
+          <password>${NEXUS_PASSWORD}</password>
+        </server>
+       </servers>
+       </settings>
+       EOF
           chmod 600 ~/.m2/settings.xml
 
       - name: Verify Maven settings
