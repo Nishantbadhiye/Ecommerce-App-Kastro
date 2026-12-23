@@ -22,7 +22,10 @@ jobs:
           cache: maven
 
       - name: Build and test
-        run: mvn clean package
+        run: | 
+          ls -a 
+          mvn clean package
+          
 
       - name: Upload JAR Artifact
         uses: actions/upload-artifact@v5
