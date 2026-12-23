@@ -1,4 +1,3 @@
-
 # Save as: .github/workflows/ecommerce-stages.yml
 name: Ecommerce Application
 
@@ -35,10 +34,14 @@ jobs:
           path: target/*.war
           retention-days: 7
 
-# docker image build #
+############   Deploy WAR to NExus       #####################
+      - name: deploy WAR to Nexus
+        run: mvn clean deploy
 
-  build-and-push :
-    needs:  build-test
+############## docker image build ################
+
+  build-and-push:
+    needs: build-test
     runs-on: self-hosted
     
     steps:
@@ -66,3 +69,23 @@ jobs:
           context: .
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/ecommerce:latest
+
+
+########  UPLOAD  DOCKER IMAGE  TO NEXUS          ###########
+
+      - name: Login to Nexus Docker Registry
+        run: |
+         echo "$NEXUS_PASSWORD" | docker login 172.17.112.25:8082 \
+           -u "$NEXUS_USER" --password-stdin
+        env:
+          NEXUS_USER: ${{ secrets.NEXUS_USER }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+
+      - name: Tag Docker image
+        run: |
+           docker tag ${{ vars.DOCKERHUB_USERNAME }}/ecommerce:latest \
+           172.17.112.25:8082/ecommerce:latest
+
+      - name: Push Docker image to Nexus
+        run: |
+         docker push 172.17.112.25:8082/ecommerce:latest
