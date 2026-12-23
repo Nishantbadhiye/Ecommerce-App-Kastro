@@ -25,7 +25,7 @@ jobs:
         run: mvn clean package
 
       - name: Upload JAR Artifact
-        uses: action/upload-artifact@v5
+        uses: actions/upload-artifact@v5
         with:
           name: java-app
           path: target/*.jar
