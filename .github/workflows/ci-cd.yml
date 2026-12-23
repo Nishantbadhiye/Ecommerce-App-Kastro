@@ -25,6 +25,7 @@ jobs:
         run: | 
           ls -a 
           mvn clean package
+          ls a
           
 
       - name: Upload JAR Artifact
