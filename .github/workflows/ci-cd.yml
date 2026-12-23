@@ -87,11 +87,12 @@ jobs:
         run: ls -lh target/EcommerceApp.war
 
       # Build Docker image locally
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          push: true
-          tags: 172.17.112.25:8082/ecommerce:$IMAGE_TAG
+      - name: Build Docker image
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t ecommerce:$IMAGE_TAG .
+          docker images
 
       # Login to Docker Hub
       - name: Login to Docker Hub
