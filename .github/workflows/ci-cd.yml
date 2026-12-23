@@ -35,6 +35,9 @@ jobs:
           retention-days: 7
 
 ############   Deploy WAR to NExus       #####################
+      - name: Check Maven settings
+        run: ls -l ~/.m2/settings.xml
+        
       - name: deploy WAR to Nexus
         run: mvn clean deploy
 
