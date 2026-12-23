@@ -28,7 +28,8 @@ jobs:
         env:
           NEXUS_USER: ${{ secrets.NEXUS_USER }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
-          run: |mkdir -p ~/.m2
+          run: |
+            mkdir -p ~/.m2
 
        cat > ~/.m2/settings.xml <<EOF
        <settings>
